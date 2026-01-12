@@ -278,6 +278,23 @@ async function fillInDocument(doc, questionNumber, answer) {
     if (!doc) return false;
     console.log('[chaoxing-helper] fillInDocument q', questionNumber, 'ans', answer);
 
+    // 拆分多空答案（支持逗号、分号、换行符等分隔符）
+    const splitAnswerParts = (ans) => {
+        if (!ans) return [];
+        const str = String(ans).trim();
+        
+        // 检测常见分隔符：逗号、分号、换行符、顿号、斜杠
+        if (/[,，;；、/\\\n\r]/.test(str)) {
+            return str
+                .split(/[,，;；、/\\\n\r]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+        }
+        
+        // 没有分隔符，返回整个答案作为单个部分
+        return [str];
+    };
+
     const normalizeLetters = (ans) => {
         if (!ans) return [];
         const cleaned = String(ans).trim().toUpperCase();
@@ -429,19 +446,53 @@ async function fillInDocument(doc, questionNumber, answer) {
 
     if (targetQuestion) {
         // 在题目容器内查找iframe（UEditor）
-        const iframes = targetQuestion.querySelectorAll('iframe');
-        for (const iframe of iframes) {
-            try {
-                const frame = iframe.contentDocument || iframe.contentWindow?.document;
-                if (frame) {
-                    const body = frame.body;
-                    if (body && body.getAttribute('contenteditable') === 'true') {
-                        console.log('[chaoxing-helper] filling iframe body for q', questionNumber);
-                        if (setValue(body)) return true;
+        const iframes = Array.from(targetQuestion.querySelectorAll('iframe'));
+        
+        // 检测是否为多空填空题：尝试拆分答案
+        const answerParts = splitAnswerParts(answer);
+        
+        if (iframes.length > 1 && answerParts.length > 1) {
+            // 多空填空题：将答案拆分后依次填入各个iframe
+            console.log(`[chaoxing-helper] multi-blank question detected: ${iframes.length} blanks, ${answerParts.length} answers`);
+            
+            let filledCount = 0;
+            for (let i = 0; i < Math.min(iframes.length, answerParts.length); i++) {
+                const iframe = iframes[i];
+                const partAnswer = answerParts[i].trim();
+                
+                if (!partAnswer) continue;
+                
+                try {
+                    const frame = iframe.contentDocument || iframe.contentWindow?.document;
+                    if (frame) {
+                        const body = frame.body;
+                        if (body && body.getAttribute('contenteditable') === 'true') {
+                            console.log(`[chaoxing-helper] filling blank ${i + 1} with: ${partAnswer}`);
+                            body.innerHTML = partAnswer;
+                            filledCount++;
+                        }
                     }
+                } catch (e) {
+                    console.warn(`[chaoxing-helper] iframe ${i} access error`, e?.message);
                 }
-            } catch (e) {
-                console.warn('[chaoxing-helper] iframe access error', e?.message);
+            }
+            
+            if (filledCount > 0) return true;
+        } else {
+            // 单空填空题：使用原逻辑
+            for (const iframe of iframes) {
+                try {
+                    const frame = iframe.contentDocument || iframe.contentWindow?.document;
+                    if (frame) {
+                        const body = frame.body;
+                        if (body && body.getAttribute('contenteditable') === 'true') {
+                            console.log('[chaoxing-helper] filling single iframe body for q', questionNumber);
+                            if (setValue(body)) return true;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('[chaoxing-helper] iframe access error', e?.message);
+                }
             }
         }
 
