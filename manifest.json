@@ -1,6 +1,6 @@
 {
     "manifest_version": 3,
-    "name": "超星作业自动填充助手",
+    "name": "超星学习通半自动答题",
     "version": "1.0",
     "description": "自动填充超星学习通作业答案",
     "permissions": [
