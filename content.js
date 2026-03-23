@@ -282,7 +282,7 @@ async function fillInDocument(doc, questionNumber, answer) {
     const splitAnswerParts = (ans) => {
         if (!ans) return [];
         const str = String(ans).trim();
-        
+
         // 检测常见分隔符：逗号、分号、换行符、顿号、斜杠
         if (/[,，;；、/\\\n\r]/.test(str)) {
             return str
@@ -290,7 +290,7 @@ async function fillInDocument(doc, questionNumber, answer) {
                 .map(s => s.trim())
                 .filter(Boolean);
         }
-        
+
         // 没有分隔符，返回整个答案作为单个部分
         return [str];
     };
@@ -447,21 +447,21 @@ async function fillInDocument(doc, questionNumber, answer) {
     if (targetQuestion) {
         // 在题目容器内查找iframe（UEditor）
         const iframes = Array.from(targetQuestion.querySelectorAll('iframe'));
-        
+
         // 检测是否为多空填空题：尝试拆分答案
         const answerParts = splitAnswerParts(answer);
-        
+
         if (iframes.length > 1 && answerParts.length > 1) {
             // 多空填空题：将答案拆分后依次填入各个iframe
             console.log(`[chaoxing-helper] multi-blank question detected: ${iframes.length} blanks, ${answerParts.length} answers`);
-            
+
             let filledCount = 0;
             for (let i = 0; i < Math.min(iframes.length, answerParts.length); i++) {
                 const iframe = iframes[i];
                 const partAnswer = answerParts[i].trim();
-                
+
                 if (!partAnswer) continue;
-                
+
                 try {
                     const frame = iframe.contentDocument || iframe.contentWindow?.document;
                     if (frame) {
@@ -476,7 +476,7 @@ async function fillInDocument(doc, questionNumber, answer) {
                     console.warn(`[chaoxing-helper] iframe ${i} access error`, e?.message);
                 }
             }
-            
+
             if (filledCount > 0) return true;
         } else {
             // 单空填空题：使用原逻辑

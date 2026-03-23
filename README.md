@@ -1,231 +1,189 @@
-# 超星作业自动填充助手
+# 超星作业半自动填充助手
+
+English version is available below. See section: English.
 
 ## ⚠️ 重要更新（2026-01-10）
 
-**多空填空题支持**
+多空填空题支持：
 - 修复了多空填空题所有答案填入第一个空的问题
 - 现在支持自动将答案分配到各个空格中
-- AI需要用逗号分隔多个答案，如："答案1, 答案2, 答案3"
+- AI 需要用逗号分隔多个答案，例如：答案1, 答案2, 答案3
 
-**已完全重写填充逻辑，适配超星最新界面**
+填充逻辑已重写，适配超星新版界面。
 
-超星作业系统使用了 ARIA 虚拟列表渲染和懒加载机制，旧版逻辑完全失效。
+超星作业系统使用了 ARIA 虚拟列表渲染和懒加载机制，旧版逻辑已失效。
 
 ### 核心改动
-1. **选择题**：适配 `role="radio/checkbox"` ARIA元素，不再依赖 `<input>` 标签
-2. **填空题**：
+1. 选择题：适配 role="radio/checkbox" 的 ARIA 元素，不再依赖 input 标签
+2. 填空题：
    - 优化 UEditor iframe 访问，按题号精确定位
-   - 支持多空填空题，自动分配答案到各个空格
+   - 支持多空填空题，自动分配答案到各空格
    - 智能识别答案分隔符（逗号、分号、换行等）
-3. **题目定位**：通过 `.questionLi` 容器 + h3 标题精确匹配题号
-4. **虚拟滚动**：自动处理懒加载，确保元素存在后再操作
+3. 题目定位：通过 .questionLi 容器 + h3 标题精确匹配题号
+4. 虚拟滚动：自动处理懒加载，确保元素存在后再操作
 
 ### 已知限制
 - 页面必须滚动到题目可见区域才能填充（虚拟滚动机制）
-- 判断题需要AI返回字母（A=正确，B=错误）或文字（"正确"/"错误"）
+- 判断题需要 AI 返回字母（A=正确，B=错误）或文字（正确/错误）
 - 多空填空题的答案数量需要与空格数量匹配
 
 ## 功能说明
-自动填充超星学习通（学习通）作业答案的Chrome浏览器插件。
+自动填充超星学习通作业答案的 Chrome 浏览器扩展。
 
 ## 安装步骤
 
 ### 1. 加载插件
-1. 打开Chrome浏览器
-2. 在地址栏输入：`chrome://extensions/`
-3. 打开右上角"开发者模式"
-4. 点击"加载已解压的扩展程序"
-5. 选择本文件夹：`autoHomework`
+1. 打开 Chrome 浏览器
+2. 在地址栏输入：chrome://extensions/
+3. 打开右上角 开发者模式
+4. 点击 加载已解压的扩展程序
+5. 选择当前文件夹 autoHomework
 
 ### 2. 添加图标（可选）
-需要创建三个尺寸的图标文件：
-- `icon16.png` (16x16)
-- `icon48.png` (48x48)
-- `icon128.png` (128x128)
+建议准备三个尺寸图标：
+- icon16.png (16x16)
+- icon48.png (48x48)
+- icon128.png (128x128)
 
-如果没有图标，插件会显示默认图标，不影响功能使用。
+如果没有图标，扩展会显示默认图标，不影响功能。
 
 ## 使用流程
 
 ### 第一步：提取题目
 1. 打开超星作业页面
-2. 点击浏览器工具栏中的插件图标
-3. 点击"📋 提取题目"按钮
-4. 题目JSON会自动复制到剪贴板
+2. 点击浏览器工具栏中的扩展图标
+3. 点击 提取题目
+4. 题目 JSON 会自动复制到剪贴板
 
 ### 第二步：获取答案
-将提取的题目JSON粘贴给AI，使用以下Prompt：
+将提取出的题目 JSON 粘贴给 AI，要求其严格按 JSON 返回。
 
-```
-请根据以下题目生成答案，严格按照JSON格式输出，不要添加任何其他文字说明：
+示例输出格式：
 
 {
   "answers": [
     {
       "questionNumber": 1,
       "answer": "你的答案内容"
-    },
-    {
-      "questionNumber": 2,
-      "answer": "你的答案内容"
     }
   ]
 }
 
-题目列表：
-[粘贴提取的题目JSON]
-
-要求：
-1. 必须严格按照上述JSON格式输出
-2. questionNumber必须与题目编号对应
-3. answer字段包含完整答案内容
-4. 不要添加markdown代码块标记
-5. 直接输出纯JSON文本
-```
-
 ### 第三步：填充答案
-1. 复制AI生成的JSON答案
-2. 打开插件弹窗
+1. 复制 AI 生成的 JSON 答案
+2. 打开扩展弹窗
 3. 粘贴到输入框
-4. 点击"✅ 填充答案"
+4. 点击 填充答案
 5. 等待自动填充完成
 
-## JSON格式示例
+## JSON 格式示例
 
-### 输入格式（给AI的题目）
-```json
+输入格式（题目）：
+
 [
   {
     "questionNumber": 1,
-    "question": "请简述机器学习中"训练阶段"和"应用阶段"的区别，并举例说明。",
-    "type": "简答题"
-  },
-  {
-    "questionNumber": 2,
-    "question": "请简述GAN的应用场景及其优势。",
+    "question": "示例题目",
     "type": "简答题"
   }
 ]
-```
 
-### 输出格式（AI返回的答案）
-```json
-{
-  "answers": [
-    {
-      "questionNumber": 1,
-      "answer": "训练阶段和应用阶段的区别：\n训练阶段：使用训练数据集训练模型，通过调整模型参数来最小化损失函数...\n应用阶段：使用训练好的模型对新数据进行预测..."
-    },
-    {
-      "questionNumber": 2,
-      "answer": "GAN的应用场景及优势：\n应用场景：\n1. 图像生成\n2. 数据增强\n优势：\n1. 生成高质量数据\n2. 无需大量标注..."
-    }
-  ]
-}
-```
-
-## AI Prompt 模板
-
-### 完整Prompt（复制使用）
-```
-你是一个学术助手，需要帮我回答课程作业题目。请严格按照以下JSON格式输出答案，不要添加任何解释或markdown标记：
+输出格式（答案）：
 
 {
   "answers": [
     {
       "questionNumber": 1,
-      "answer": "答案内容"
+      "answer": "示例答案"
     }
   ]
 }
 
-【题目列表】
-[在这里粘贴从插件提取的题目JSON]
-
-【要求】
-1. 直接输出纯JSON，不要用```json```包裹
-2. questionNumber必须与题目编号完全对应
-3. 答题规范：
-   - 选择题：返回选项字母（如"A"或"A,C"）
-   - 判断题：返回"A"（正确）或"B"（错误）
-   - 单空填空题：直接返回答案
-   - 多空填空题：用逗号分隔各空答案，如"答案1, 答案2, 答案3"
-   - 简答题：分点作答，用\n换行
-4. 保持换行符用\n表示
-5. 如果题目涉及代码，代码要正确且有注释
-```
-
-### 多空填空题示例
-
-**题目:**
-```json
-{
-  "questionNumber": 17,
-  "question": "二维几何变换的基本变换类型包括____、____、____、____和____。",
-  "type": "填空题"
-}
-```
-
-**正确答案格式:**
-```json
-{
-  "questionNumber": 17,
-  "answer": "平移, 旋转, 缩放, 错切, 镜像"
-}
-```
-
-**错误格式:**
-```json
-// ❌ 不要用换行分隔
-{
-  "questionNumber": 17,
-  "answer": "平移\n旋转\n缩放\n错切\n镜像"
-}
-
-// ❌ 不要用数组
-{
-  "questionNumber": 17,
-  "answer": ["平移", "旋转", "缩放", "错切", "镜像"]
-}
-```
+多空填空题答案格式：
+- 正确：平移, 旋转, 缩放, 错切, 镜像
+- 错误：用换行逐条分隔，或返回数组
 
 ## 注意事项
-
-1. **权限问题**：插件需要访问超星网站的权限
-2. **页面结构**：如果超星更新页面结构，可能需要更新选择器
-3. **填充速度**：设置了300ms延迟，模拟人工操作
-4. **手动检查**：填充后请检查答案是否正确对应
-5. **提交前确认**：务必在提交前再次核对所有答案
-6. **多空填空**：确保AI返回的答案部分数量与空格数量一致
+1. 权限问题：扩展需要访问超星网站权限
+2. 页面结构：如果超星更新页面结构，可能需要更新选择器
+3. 填充速度：默认包含延迟，尽量模拟人工操作
+4. 手动检查：填充后请检查答案是否对应
+5. 提交确认：提交前务必再次核对答案
 
 ## 故障排除
 
-### 无法提取题目
+无法提取题目：
 - 检查是否在正确的作业页面
 - 刷新页面后重试
 - 查看浏览器控制台是否有错误
 
-### 无法填充答案
-- 检查JSON格式是否正确
+无法填充答案：
+- 检查 JSON 格式
 - 确认题号是否对应
-- 检查题目是否可编辑（已提交的作业无法修改）
+- 检查题目是否可编辑（已提交作业不可修改）
 - 多空题检查答案数量是否匹配
 
-### 多空填空题问题
-- AI返回的答案必须用逗号分隔
-- 答案数量要与空格数量一致
-- 示例："答案1, 答案2, 答案3"
-
-### 插件图标不显示
-- 图标文件可能缺失，不影响功能
-- 可以使用在线图标生成器创建图标
-
 ## 开发信息
-
 - 版本：1.0
 - 兼容：Chrome 88+
 - 适配网站：*.chaoxing.com
 
 ## 免责声明
+本项目仅供学习交流与流程自动化研究使用。请遵守课程与平台规则，独立完成学习任务。
 
-本插件仅供学习交流使用，请合理使用，独立完成作业是最好的学习方式。
+---
+
+## English
+
+### Overview
+Chaoxing Homework Semi-Auto Fill Assistant is a Chrome extension that helps extract questions and fill answers on Chaoxing homework pages.
+
+### Latest update (2026-01-10)
+- Fixed multi-blank fill-in questions where all parts were previously written into the first blank
+- Added automatic answer splitting and assignment for multiple blanks
+- Improved compatibility with Chaoxing's ARIA-based UI and virtual rendering behavior
+
+### Features
+1. Extract questions as JSON
+2. Paste AI-generated JSON answers into popup
+3. Fill answers automatically by question number
+4. Support single choice, multiple choice, true/false, single-blank and multi-blank questions
+
+### Installation
+1. Open Chrome and go to chrome://extensions/
+2. Enable Developer mode
+3. Click Load unpacked
+4. Select this project folder: autoHomework
+
+### Usage
+1. Open a Chaoxing homework page
+2. Click extension icon and extract questions
+3. Send question JSON to an AI assistant and request strict JSON output
+4. Paste answer JSON into extension popup and run fill action
+
+Answer JSON format:
+
+{
+  "answers": [
+    {
+      "questionNumber": 1,
+      "answer": "Your answer"
+    }
+  ]
+}
+
+For multi-blank questions, separate parts with commas:
+
+answer1, answer2, answer3
+
+### Known limitations
+- Due to virtual scrolling, target questions must be rendered and visible before filling
+- For true/false questions, use A/B or true/false text mapped to A/B
+- Multi-blank answer part count should match blank count
+
+### Compatibility
+- Chrome 88+
+- Chaoxing domains: *.chaoxing.com
+
+### Disclaimer
+This project is provided for learning and technical research purposes only. Always follow your institution and platform rules.

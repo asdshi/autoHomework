@@ -58,7 +58,7 @@ document.getElementById('extractBtn').addEventListener('click', async () => {
                 // 将提取的题目与Prompt拼接后复制到剪贴板
                 const questionsText = JSON.stringify(response.questions, null, 2);
                 const promptText = [
-                    '你是一个机器学习与深度学习课程的学术助手。请为以下题目提供准确答案。',
+                    've2.1.0----你是一个机器学习与深度学习课程的学术助手。请为以下题目提供准确答案。',
                     '',
                     '【输出格式】必须是纯JSON，格式如下：',
                     '{',
